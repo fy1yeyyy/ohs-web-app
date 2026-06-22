@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1><i class="fas fa-cloud"></i> Weather Dashboard</h1>
+            <p>Real-time weather data from Open-Meteo API</p>
+        </header>
+
+        <!-- Search Section -->
+        <section class="search-section">
+            <div class="search-box">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-input" 
+                    placeholder="Search city or enter coordinates (lat,lon)"
+                    aria-label="Search for a city"
+                >
+                <button id="searchBtn" class="search-btn" aria-label="Search">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <button id="geoBtn" class="geo-btn" aria-label="Use current location" title="Use your current location">
+                    <i class="fas fa-location-dot"></i> Current Location
+                </button>
+            </div>
+            <div class="search-suggestions" id="suggestions"></div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Fetching weather data...</p>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMsg" class="error-message hidden"></div>
+
+        <!-- Main Weather Section -->
+        <section class="weather-main hidden" id="weatherMain">
+            <!-- Current Weather Card -->
+            <div class="current-weather">
+                <div class="weather-header">
+                    <div class="location-info">
+                        <h2 id="cityName"></h2>
+                        <p id="currentDate"></p>
+                        <p id="coordinates" class="coordinates"></p>
+                    </div>
+                    <div class="weather-icon-large">
+                        <i id="weatherIcon" class="fas fa-cloud"></i>
+                    </div>
+                </div>
+
+                <div class="current-stats">
+                    <div class="temperature-display">
+                        <div class="temp-main">
+                            <span id="temperature" class="temp-value">--</span>
+                            <span class="temp-unit">°C</span>
+                        </div>
+                        <div class="temp-range">
+                            <span>High: <span id="maxTemp">--</span>°C</span>
+                            <span>Low: <span id="minTemp">--</span>°C</span>
+                        </div>
+                    </div>
+
+                    <div class="weather-description">
+                        <p id="weatherDesc" class="description"></p>
+                        <p id="feelsLike" class="feels-like"></p>
+                    </div>
+                </div>
+
+                <!-- Weather Details Grid -->
+                <div class="weather-details-grid">
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-droplets"></i>
+                        </div>
+                        <div class="detail-content">
+                            <p class="detail-label">Humidity</p>
+                            <p class="detail-value" id="humidity">--</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <div class="detail-content">
+                            <p class="detail-label">Wind Speed</p>
+                            <p class="detail-value" id="windSpeed">--</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-gauge"></i>
+                        </div>
+                        <div class="detail-content">
+                            <p class="detail-label">Pressure</p>
+                            <p class="detail-value" id="pressure">--</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="detail-content">
+                            <p class="detail-label">Visibility</p>
+                            <p class="detail-value" id="visibility">--</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-cloud-rain"></i>
+                        </div>
+                        <div class="detail-content">
+                            <p class="detail-label">Precipitation</p>
+                            <p class="detail-value" id="precipitation">--</p>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-icon">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="detail-content">
+                            <p class="detail-label">UV Index</p>
+                            <p class="detail-value" id="uvIndex">--</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hourly Forecast Section -->
+        <section class="forecast-section hidden" id="forecastSection">
+            <h3 class="section-title">
+                <i class="fas fa-clock"></i> Hourly Forecast (Next 24 Hours)
+            </h3>
+            <div class="hourly-forecast" id="hourlyForecast"></div>
+        </section>
+
+        <!-- Daily Forecast Section -->
+        <section class="forecast-section hidden" id="dailySection">
+            <h3 class="section-title">
+                <i class="fas fa-calendar"></i> 7-Day Forecast
+            </h3>
+            <div class="daily-forecast" id="dailyForecast"></div>
+        </section>
+
+        <!-- Additional Info Section -->
+        <section class="additional-info hidden" id="additionalInfo">
+            <h3 class="section-title">
+                <i class="fas fa-info-circle"></i> Additional Information
+            </h3>
+            <div class="info-grid">
+                <div class="info-card">
+                    <h4>Sunrise & Sunset</h4>
+                    <p>Sunrise: <span id="sunrise">--</span></p>
+                    <p>Sunset: <span id="sunset">--</span></p>
+                </div>
+                <div class="info-card">
+                    <h4>Wind Details</h4>
+                    <p>Direction: <span id="windDir">--</span></p>
+                    <p>Gust: <span id="windGust">--</span></p>
+                </div>
+                <div class="info-card">
+                    <h4>Dewpoint</h4>
+                    <p>Temperature: <span id="dewpoint">--</span></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Access Cities -->
+        <section class="quick-cities">
+            <h3 class="section-title">
+                <i class="fas fa-star"></i> Quick Access
+            </h3>
+            <div class="cities-grid" id="citiesGrid">
+                <button class="city-btn" data-lat="-6.2088" data-lon="106.8456">Jakarta, Indonesia</button>
+                <button class="city-btn" data-lat="1.3521" data-lon="103.8198">Singapore</button>
+                <button class="city-btn" data-lat="13.7563" data-lon="100.5018">Bangkok, Thailand</button>
+                <button class="city-btn" data-lat="21.0285" data-lon="105.8542">Hanoi, Vietnam</button>
+                <button class="city-btn" data-lat="40.7128" data-lon="-74.0060">New York, USA</button>
+                <button class="city-btn" data-lat="51.5074" data-lon="-0.1278">London, UK</button>
+                <button class="city-btn" data-lat="35.6762" data-lon="139.6503">Tokyo, Japan</button>
+                <button class="city-btn" data-lat="-33.8688" data-lon="151.2093">Sydney, Australia</button>
+            </div>
+        </section>
+
+        <!-- Settings Section -->
+        <section class="settings">
+            <h3 class="section-title">
+                <i class="fas fa-cog"></i> Settings
+            </h3>
+            <div class="settings-grid">
+                <div class="setting-item">
+                    <label for="tempUnit">Temperature Unit:</label>
+                    <select id="tempUnit" class="setting-select">
+                        <option value="C">Celsius (°C)</option>
+                        <option value="F">Fahrenheit (°F)</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="speedUnit">Wind Speed Unit:</label>
+                    <select id="speedUnit" class="setting-select">
+                        <option value="kmh">km/h</option>
+                        <option value="ms">m/s</option>
+                        <option value="mph">mph</option>
+                        <option value="kn">knots</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label for="theme">Theme:</label>
+                    <select id="theme" class="setting-select">
+                        <option value="light">Light</option>
+                        <option value="dark">Dark</option>
+                        <option value="auto">Auto</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <button id="refreshBtn" class="refresh-btn">
+                        <i class="fas fa-sync-alt"></i> Refresh Now
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 Weather Dashboard | Data provided by <a href="https://open-meteo.com/" target="_blank">Open-Meteo</a></p>
+        <p>Last updated: <span id="lastUpdate">--</span></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
